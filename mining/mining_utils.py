@@ -8,6 +8,14 @@ def dig_to_z(target_z):
 		curr_z = get_pos_z()
 	return True
 
+def flatten_to_z_single(target_z):
+	world_size = get_world_size()
+	for _ in range(world_size):
+		for _ in range(world_size):
+			dig_to_z(target_z)
+			move(East)
+		move(North)
+
 def climb_to_z(target_z):
 	curr_z = get_pos_z()
 	while curr_z > target_z:
@@ -18,15 +26,35 @@ def climb_to_z(target_z):
 		hover(target_z)
 	return True
 
-def goto(x, y):
-	while get_pos_x() < x:
-		move(East)
-	while get_pos_x() > x:
-		move(West)
-	while get_pos_y() < y:
-		move(North)
-	while get_pos_y() > y:
-		move(South)
+# def goto(x, y):
+# 	while get_pos_x() < x:
+# 		move(East)
+# 	while get_pos_x() > x:
+# 		move(West)
+# 	while get_pos_y() < y:
+# 		move(North)
+# 	while get_pos_y() > y:
+# 		move(South)
+
+def goto(tx, ty, world_size):
+	HALF = world_size // 2
+	
+	cx = get_pos_x()
+	cy = get_pos_y()
+	dx = (tx - cx) % world_size
+	dy = (ty - cy) % world_size
+	if dx <= HALF:
+		for _ in range(dx):
+			move(East)
+	else:
+		for _ in range(world_size - dx):
+			move(West)
+	if dy <= HALF:
+		for _ in range(dy):
+			move(North)
+	else:
+		for _ in range(world_size - dy):
+			move(South)
 
 def dig_to_ground_type(ground_type):
 	while get_ground_type() != ground_type:
@@ -57,6 +85,21 @@ def flatten_to_ground_types(ground_types):
 			pass
 		
 		spawn_drone(flatten_col, ground_types)
+		move(East)
+
+def flatten_z_col(target_z):
+	for j in range(get_world_size()):
+		while get_pos_z() > target_z:
+			dig()
+		move(North)
+
+def flatten_to_z(target_z):
+	world_size = get_world_size()
+	for i in range(world_size):
+		while num_drones() >= max_drones():
+			pass
+		
+		spawn_drone(flatten_z_col, target_z)
 		move(East)
 
 def single_drone_find_ground_types_scan_level(ground_types, world_size):
